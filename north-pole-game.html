@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#071421">
+<title>North Pole Walk — Standalone Canvas Game</title>
+<style>
+  :root{color-scheme:dark;--mint:#b4f1d9;--gold:#f0d39b;--glass:rgba(5,18,28,.58)}
+  *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071421;color:#eef8f2;font-family:system-ui,-apple-system,Segoe UI,sans-serif}body{position:relative}#scene{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}#vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(1,8,17,.44) 100%)}
+  .hud{position:absolute;z-index:2;inset:0;pointer-events:none;text-shadow:0 2px 12px #020910}.topbar{position:absolute;top:16px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.brand{font-size:10px;letter-spacing:.2em;font-weight:800;color:#e4f2e9}.brand b{color:var(--gold)}.coordinates{font:9px ui-monospace,monospace;letter-spacing:.13em;color:#b8d1cd;margin-top:5px}.objective{font:10px ui-monospace,monospace;letter-spacing:.1em;background:var(--glass);border:1px solid rgba(210,241,232,.22);padding:10px 12px;color:#d4e9e1;backdrop-filter:blur(8px)}.objective strong{color:var(--gold);font-weight:500}.objective.complete{border-color:rgba(180,241,217,.75);box-shadow:0 0 18px rgba(180,241,217,.12)}.progress{color:var(--mint);margin-left:7px}.bottom-left{position:absolute;left:18px;bottom:16px;font:9px ui-monospace,monospace;letter-spacing:.12em;color:#d0dfd9;background:var(--glass);padding:9px 11px;border:1px solid rgba(210,241,232,.15)}.bottom-right{position:absolute;right:18px;bottom:16px;display:flex;gap:7px;pointer-events:auto}.hud-button{font:9px ui-monospace,monospace;letter-spacing:.1em;color:#d7e8e0;background:var(--glass);border:1px solid rgba(210,241,232,.25);padding:9px 11px;cursor:pointer}.hud-button:hover{border-color:var(--mint);color:var(--mint)}.crosshair{position:absolute;left:50%;top:50%;width:17px;height:17px;transform:translate(-50%,-50%);opacity:.7}.crosshair:before,.crosshair:after{content:"";position:absolute;background:#e8f7ee}.crosshair:before{width:1px;height:17px;left:8px}.crosshair:after{height:1px;width:17px;top:8px}.hint{position:absolute;left:50%;bottom:19%;transform:translateX(-50%);background:rgba(5,18,28,.78);border:1px solid rgba(180,241,217,.3);padding:9px 13px;font:10px ui-monospace,monospace;letter-spacing:.08em;color:#edfaf1;white-space:nowrap;opacity:0;transition:opacity .2s}.hint.show{opacity:1}.intro{position:absolute;z-index:5;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(120deg,rgba(4,14,25,.84),rgba(5,25,34,.6));backdrop-filter:blur(7px);transition:opacity .5s,visibility .5s}.intro.hidden{opacity:0;visibility:hidden;pointer-events:none}.intro-card{width:min(540px,100%);padding:clamp(24px,5vw,42px);border:1px solid rgba(190,237,220,.26);background:linear-gradient(145deg,rgba(12,35,46,.96),rgba(7,22,34,.96));box-shadow:0 35px 100px rgba(0,0,0,.42);text-align:center}.sigil{font-size:28px;color:var(--gold);margin-bottom:13px}.kicker{font:9px ui-monospace,monospace;color:var(--mint);letter-spacing:.22em}.intro h1{font:500 clamp(38px,8vw,64px)/.98 Georgia,serif;letter-spacing:-.045em;margin:18px 0}.intro h1 em{color:var(--mint);font-weight:500}.intro p{font-size:13px;line-height:1.8;color:#adc3c4;max-width:410px;margin:0 auto 22px}.start-button{border:0;background:var(--mint);color:#08202a;padding:14px 21px;font-size:11px;font-weight:800;letter-spacing:.07em;cursor:pointer}.start-button:hover{background:#e2fff1}.intro-foot{font:9px ui-monospace,monospace;color:#79959b;letter-spacing:.1em;margin-top:18px}.touch-pad{position:absolute;left:14px;bottom:67px;display:none;grid-template-columns:repeat(3,39px);grid-template-rows:repeat(2,39px);gap:4px;pointer-events:auto}.touch-pad button{border:1px solid rgba(225,245,236,.34);background:rgba(4,20,31,.52);color:#f2fff8;font-size:17px;border-radius:5px;touch-action:none}.touch-pad button:active{background:rgba(167,231,212,.4)}.touch-pad .up{grid-column:2}.touch-pad .left{grid-column:1;grid-row:2}.touch-pad .down{grid-column:2;grid-row:2}.touch-pad .right{grid-column:3;grid-row:2}.touch-interact{position:absolute;right:14px;bottom:126px;display:none;pointer-events:auto;border:1px solid rgba(225,245,236,.34);background:rgba(4,20,31,.62);color:#f2fff8;padding:12px 14px;border-radius:5px;font:9px ui-monospace,monospace;letter-spacing:.08em;touch-action:manipulation}.mobile-look{position:absolute;right:17px;bottom:72px;font:8px ui-monospace,monospace;letter-spacing:.1em;color:#c8ddd6;background:rgba(4,20,31,.45);padding:8px;border:1px solid rgba(225,245,236,.2);display:none}
+  @media(max-width:820px), (pointer:coarse){.topbar{top:10px;left:10px;right:10px}.brand{font-size:8px}.coordinates{font-size:7px}.objective{font-size:8px;padding:8px}.bottom-left{left:10px;bottom:10px;font-size:7px}.bottom-right{right:10px;bottom:10px}.hud-button{font-size:8px;padding:8px}.touch-pad,.mobile-look{display:grid}.touch-interact{display:block}.mobile-look{display:block;right:13px;bottom:70px}.hint{bottom:29%;font-size:8px}.crosshair{opacity:.3}}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="A first-person North Pole winter scene rendered with HTML Canvas"></canvas><div id="vignette"></div>
+<div class="hud" aria-hidden="false">
+  <div class="topbar"><div><div class="brand">✦ NORTHBOUND <b>/ FIELD SIM</b></div><div class="coordinates" id="coords">90° 00′ N · WINTER NIGHT</div></div><div class="objective" id="objective">FIND THE WORKSHOP <strong>✦</strong><span class="progress" id="progress" aria-live="polite">0 / 5 GIFTS</span></div></div>
+  <div class="crosshair"></div><div class="hint" id="hint">PRESS E TO COLLECT THE GIFT</div>
+  <div class="bottom-left">WASD / ARROWS · DRAG TO LOOK · E INTERACT</div>
+  <div class="bottom-right"><button class="hud-button" id="pauseButton" type="button">Ⅱ PAUSE</button><button class="hud-button" id="soundButton" type="button" aria-pressed="false">♪ SOUND OFF</button><button class="hud-button" id="resetButton" type="button">↺ RESET</button></div>
+  <div class="touch-pad" aria-label="Touch movement controls"><button class="up" data-key="w" aria-label="Move forward">↑</button><button class="left" data-key="a" aria-label="Move left">←</button><button class="down" data-key="s" aria-label="Move backward">↓</button><button class="right" data-key="d" aria-label="Move right">→</button></div><button class="touch-interact" id="touchInteract" type="button">E · COLLECT</button><div class="mobile-look">DRAG SCENE TO LOOK</div>
+</div>
+<div class="intro" id="intro"><div class="intro-card"><div class="sigil">✧</div><div class="kicker">A QUIET NIGHT AT 90° 00′ NORTH</div><h1>Welcome to<br><em>the North Pole.</em></h1><p>Follow the lantern-lit trail through the snow. Five lost gifts are waiting along the way. The workshop is just beyond the pines.</p><button class="start-button" id="startButton" type="button">START WALKING&nbsp; →</button><div class="intro-foot">WASD / ARROW KEYS TO WALK · DRAG TO LOOK · E TO COLLECT</div></div></div>
+<script>
+/* NORTHBOUND — a tiny software-rendered 3D-style world in one HTML file.
+   World points are transformed into camera space and perspective-projected onto Canvas. */
+(() => {
+  'use strict';
+  const canvas=document.getElementById('scene'),ctx=canvas.getContext('2d',{alpha:false});
+  const ui={intro:document.getElementById('intro'),start:document.getElementById('startButton'),hint:document.getElementById('hint'),progress:document.getElementById('progress'),coords:document.getElementById('coords'),objective:document.getElementById('objective'),pause:document.getElementById('pauseButton'),sound:document.getElementById('soundButton'),reset:document.getElementById('resetButton'),touchInteract:document.getElementById('touchInteract')};
+  let W=0,H=0,DPR=1,focal=500,playing=false,last=0,elapsed=0,toastTimer=0,soundOn=false,audio=null;
+  const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const camera={x:0,y:1.68,z:0,yaw:0,pitch:-.035};
+  const keys=Object.create(null);
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const rand=(a,b)=>a+Math.random()*(b-a);
+  function resize(){DPR=Math.min(window.devicePixelRatio||1,1.8);W=canvas.clientWidth;H=canvas.clientHeight;canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);focal=Math.min(W,H)*.92;}
+  window.addEventListener('resize',resize);resize();
+  // Stable tiny pseudo-random generator keeps the forest layout repeatable.
+  let seed=78421;function random(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
+  const trees=[],gifts=[],lamps=[],stars=[],snow=[];
+  for(let side of [-1,1])for(let i=0;i<42;i++){
+    const z=7+i*3.25+random()*2.4,x=side*(5.8+random()*7.8);
+    trees.push({x,z,h:3.2+random()*3.9,w:1.35+random()*1.2,tone:Math.floor(random()*3),seed:random()});
+  }
+  for(let i=0;i<5;i++)gifts.push({x:(i%2===0?-1:1)*(1.7+random()*1.1),z:13+i*15+random()*5,color:['#c44d52','#d9ae62','#5eaa91','#a98acb','#d8e6db'][i],collected:false});
+  for(let i=0;i<13;i++)for(let side of [-1,1])lamps.push({x:side*4.1,z:8+i*7.2,lit:true});
+  for(let i=0;i<105;i++)stars.push({x:random(),y:random()*.63,r:.35+random()*1.15,a:.2+random()*.65,p:random()*7});
+  for(let i=0;i<155;i++)snow.push({x:random(),y:random(),z:.2+random()*.9,r:.5+random()*1.8,v:.18+random()*.55,sway:random()*7});
+
+  const project=(x,y,z)=>{
+    const dx=x-camera.x,dy=y-camera.y,dz=z-camera.z,sy=Math.sin(camera.yaw),cy=Math.cos(camera.yaw);
+    const side=dx*cy-dz*sy,depth=dx*sy+dz*cy;
+    if(depth<.22)return null;
+    const vertical=dy*Math.cos(camera.pitch)-depth*Math.sin(camera.pitch);
+    return {x:W*.5+side*focal/depth,y:H*.505-vertical*focal/depth,depth,scale:focal/depth};
+  };
+  function poly(points,color,stroke=null,line=1){const p=points.map(v=>project(v[0],v[1],v[2]));if(p.some(v=>!v))return;ctx.beginPath();ctx.moveTo(p[0].x,p[0].y);for(let i=1;i<p.length;i++)ctx.lineTo(p[i].x,p[i].y);ctx.closePath();ctx.fillStyle=color;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke();}}
+  function line3(a,b,color,width=1){const p=project(...a),q=project(...b);if(!p||!q)return;ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();}
+  function dot3(x,y,z,r,color,glow=0){const p=project(x,y,z);if(!p)return;const rr=clamp(r*p.scale,.5,120);ctx.save();if(glow){ctx.shadowColor=color;ctx.shadowBlur=glow*p.scale;}ctx.fillStyle=color;ctx.beginPath();ctx.arc(p.x,p.y,rr,0,Math.PI*2);ctx.fill();ctx.restore();}
+  function sky(time){
+    const motionTime=reducedMotion?0:time;
+    const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#061322');g.addColorStop(.46,'#102d3d');g.addColorStop(.72,'#517a83');g.addColorStop(1,'#a9c8c8');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    // Aurora ribbons drift slowly behind the tree line.
+    ctx.save();ctx.globalCompositeOperation='screen';
+    for(let band=0;band<3;band++){
+      ctx.beginPath();for(let x=-10;x<=W+10;x+=10){const y=H*(.22+band*.055)+Math.sin(x*.006+motionTime*.00024+band*1.5)*H*.032+Math.sin(x*.013-motionTime*.00016)*H*.012;if(x===-10)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
+      ctx.lineTo(W,H*.53);ctx.lineTo(0,H*.5);ctx.closePath();const c=ctx.createLinearGradient(0,H*.2,0,H*.55);c.addColorStop(0,'rgba(78,223,170,0)');c.addColorStop(.45,`rgba(${band===1?'104,205,174':'61,156,172'},${.085-band*.012})`);c.addColorStop(1,'rgba(88,196,169,0)');ctx.fillStyle=c;ctx.fill();
+    }ctx.restore();
+    // Moon and stars.
+    ctx.save();const mx=W*.78,my=H*.19,moonR=Math.min(W,H)*.038;ctx.shadowColor='#e2f2df';ctx.shadowBlur=35;ctx.fillStyle='#e6f0db';ctx.beginPath();ctx.arc(mx,my,moonR,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.globalCompositeOperation='destination-out';ctx.beginPath();ctx.arc(mx+moonR*.42,my-moonR*.18,moonR*.88,0,Math.PI*2);ctx.fill();ctx.restore();
+    stars.forEach(s=>{const xx=s.x*W,yy=s.y*H;ctx.globalAlpha=s.a*(.65+.35*Math.sin(motionTime*.001+s.p));ctx.fillStyle='#e6f4e9';ctx.beginPath();ctx.arc(xx,yy,s.r,0,Math.PI*2);ctx.fill();});ctx.globalAlpha=1;
+  }
+  function ground(){
+    // The entire snowfield is a perspective-projected four-corner polygon.
+    poly([[-90,0,1],[90,0,1],[90,0,230],[-90,0,230]],'#b9d1ce');
+    // Trail: alternating shallow snow panels and a pair of icy borders.
+    for(let z=1;z<190;z+=5){const shade=(Math.floor(z/5)%2)?'#d5e5df':'#c8ddd8';poly([[-3.2,.012,z],[3.2,.012,z],[3.2,.012,z+5],[-3.2,.012,z+5]],shade);}
+    poly([[-3.35,.03,1],[-3.15,.03,1],[-3.15,.03,190],[-3.35,.03,190]],'rgba(91,139,142,.42)');
+    poly([[3.15,.03,1],[3.35,.03,1],[3.35,.03,190],[3.15,.03,190]],'rgba(91,139,142,.42)');
+    // Soft parallel tracks across the snow.
+    for(let z=5;z<175;z+=12){line3([-2.65,.025,z],[2.65,.025,z],'rgba(255,255,255,.15)',1);}
+  }
+  function drawTree(t){
+    const {x,z,h,w,tone}=t;if(z-camera.z<1)return;
+    const palettes=[['#143e3e','#1d5750','#2b7161'],['#153741','#1b4d53','#246765'],['#1b3942','#22565a','#31746b']][tone];
+    const far=project(x,0,z);if(!far||far.x<-W*.6||far.x>W*1.6)return;
+    const base=z, trunkH=h*.16;
+    // Small shadow, trunk, then layered evergreen tiers.
+    const shadow=project(x,0.015,z);if(shadow){ctx.fillStyle='rgba(21,54,58,.23)';ctx.beginPath();ctx.ellipse(shadow.x,shadow.y,Math.max(1,shadow.scale*w*.75),Math.max(1,shadow.scale*.15),0,0,Math.PI*2);ctx.fill();}
+    poly([[x-w*.12,0,z],[x+w*.12,0,z],[x+w*.12,trunkH,z],[x-w*.12,trunkH,z]],'#584a3e');
+    for(let k=0;k<3;k++){
+      const y=h*(.24+k*.23),half=w*(.8-k*.18),top=y+h*.47;
+      poly([[x,y,z],[x+half,y*.12,z],[x,top,z]],palettes[k]);
+      poly([[x,y,z],[x-half,y*.12,z],[x,top,z]],k===0?palettes[0]:palettes[k]);
+      // Snow fringe highlights on the left edge.
+      line3([x-half,y*.12+.09,z],[x,top,z],'rgba(224,245,237,.55)',Math.max(.7,far.scale*.018));
+      line3([x,top,z],[x+half,y*.12+.09,z],'rgba(214,237,228,.2)',Math.max(.6,far.scale*.012));
+    }
+    // Scattered snow caps.
+    for(let n=0;n<3;n++)poly([[x-w*(.35-n*.08),h*(.30+n*.21),z-.012],[x,h*(.35+n*.21),z-.012],[x+w*(.24-n*.04),h*(.30+n*.21),z-.012]],'rgba(226,243,235,.62)');
+  }
+  function drawCabin(x,z,scale=1,workshop=false){
+    const w=(workshop?5.3:3.2)*scale,h=(workshop?4.1:2.65)*scale,d=(workshop?4.4:3.3)*scale;
+    const wall=workshop?'#733f37':'#4a5552',side=workshop?'#4b3537':'#34494b',roof=workshop?'#9c5a4d':'#657d7b';
+    // Side wall and front wall.
+    poly([[x-w/2,0,z],[x+w/2,0,z],[x+w/2,h,z],[x-w/2,h,z]],wall,'rgba(238,226,197,.22)');
+    poly([[x+w/2,0,z],[x+w/2,0,z+d],[x+w/2,h,z+d],[x+w/2,h,z]],side);
+    // Roof gables.
+    poly([[x-w*.62,h,z-.04],[x,h*1.55,z-.04],[x+w*.62,h,z-.04]],roof,'rgba(241,241,218,.48)');
+    poly([[x-w*.62,h,z-.08],[x-w*.48,h*1.02,z-.08],[x,h*1.56,z-.08],[x+w*.48,h*1.02,z-.08],[x+w*.62,h,z-.08]],'rgba(235,245,234,.88)');
+    // Door, lit windows and window glow.
+    const doorW=w*.23,doorH=h*.67;poly([[x-doorW/2,0,z-.012],[x+doorW/2,0,z-.012],[x+doorW/2,doorH,z-.012],[x-doorW/2,doorH,z-.012]],'#382e2b');
+    for(let sideSign of [-1,1]){const wx=x+sideSign*w*.29,wy=h*.48,ww=w*.17,wh=h*.25;poly([[wx-ww/2,wy-wh/2,z-.025],[wx+ww/2,wy-wh/2,z-.025],[wx+ww/2,wy+wh/2,z-.025],[wx-ww/2,wy+wh/2,z-.025]],'#f4d99c');line3([wx,wy-wh/2,z-.03],[wx,wy+wh/2,z-.03],'rgba(101,83,56,.8)',1);line3([wx-ww/2,wy,z-.03],[wx+ww/2,wy,z-.03],'rgba(101,83,56,.8)',1);dot3(wx,wy,z-.2,ww*.8,'#f2ce88',.25);}
+    if(workshop){for(let i=0;i<5;i++){dot3(x-w*.36+i*w*.18,h*1.48,z-.1,.12,['#f0c879','#b7ebd4','#ec9c9e'][i%3],.32);}const p=project(x,h*.2,z-.04);if(p){ctx.fillStyle='#f4d69c';ctx.font=`${Math.max(9,Math.min(18,p.scale*1.5))}px Georgia`;ctx.textAlign='center';ctx.fillText('WORKSHOP',p.x,p.y-12);}}
+  }
+  function drawLamp(l,time){const x=l.x,z=l.z;line3([x,0,z],[x,2.9,z],'#354d50',Math.max(1,project(x,0,z)?.scale*.07||1));poly([[x-.18,2.7,z],[x+.18,2.7,z],[x+.18,3,z],[x-.18,3,z]],'#233a41');dot3(x,2.82,z,.12,'#ffd99b',.95);const p=project(x,2.82,z);if(p){const r=clamp(p.scale*.8,2,45);const grd=ctx.createRadialGradient(p.x,p.y,1,p.x,p.y,r*2.8);grd.addColorStop(0,'rgba(255,222,160,.32)');grd.addColorStop(1,'rgba(255,222,160,0)');ctx.fillStyle=grd;ctx.beginPath();ctx.arc(p.x,p.y,r*2.8,0,Math.PI*2);ctx.fill();}}
+  function drawGift(g,time){if(g.collected)return;const {x,z,color}=g;const bob=reducedMotion?.08:.08+Math.sin(time*.003+z)*.07,s=.48;const y=.08+bob;
+    // Three visible faces of a little gift cube.
+    poly([[x-s/2,y,z],[x+s/2,y,z],[x+s/2,y+s,z],[x-s/2,y+s,z]],color,'rgba(255,255,255,.4)');
+    poly([[x+s/2,y,z],[x+s/2,y,z+s*.75],[x+s/2,y+s,z+s*.75],[x+s/2,y+s,z]],shade(color,.72));
+    poly([[x-s/2,y+s,z],[x+s/2,y+s,z],[x+s/2,y+s,z+s*.75],[x-s/2,y+s,z+s*.75]],shade(color,1.2));
+    poly([[x-s*.09,y,z-.01],[x+s*.09,y,z-.01],[x+s*.09,y+s,z-.01],[x-s*.09,y+s,z-.01]],'#e8d5a2');
+    dot3(x,y+s*.82,z-.06,.055,'#ffe6a8',.18);
+  }
+  function shade(hex,factor){const n=parseInt(hex.slice(1),16);const r=clamp(((n>>16)&255)*factor,0,255),g=clamp(((n>>8)&255)*factor,0,255),b=clamp((n&255)*factor,0,255);return `rgb(${r|0},${g|0},${b|0})`;}
+  function drawFence(){for(let side of [-1,1])for(let z=18;z<95;z+=8){line3([side*5.15,0,z],[side*5.15,1.0,z],'rgba(92,117,111,.8)',1.3);line3([side*5.15,.65,z],[side*5.15,.65,z+8],'rgba(92,117,111,.7)',1);}}
+  function world(time){sky(time);ground();
+    // Distant workshop sits at the end of the lantern trail.
+    const renderables=[];trees.forEach(t=>renderables.push({z:t.z,type:'tree',v:t}));lamps.forEach(l=>renderables.push({z:l.z,type:'lamp',v:l}));gifts.forEach(g=>{if(!g.collected)renderables.push({z:g.z,type:'gift',v:g});});
+    renderables.push({z:94,type:'cabin',v:{x:0,z:94,s:1,workshop:true}});renderables.push({z:29,type:'cabin',v:{x:-8.6,z:29,s:.78}});renderables.push({z:61,type:'cabin',v:{x:8.5,z:61,s:.72}});
+    renderables.sort((a,b)=>b.z-a.z);
+    for(const o of renderables){if(o.z<camera.z+.5)continue;switch(o.type){case'tree':drawTree(o.v);break;case'lamp':drawLamp(o.v,time);break;case'gift':drawGift(o.v,time);break;case'cabin':drawCabin(o.v.x,o.v.z,o.v.s,o.v.workshop);break;}}
+    drawFence();
+  }
+  function overlaySnow(dt,time){for(const f of snow){if(!reducedMotion){f.y+=f.v*dt*.00065*(.55+f.z);f.x+=Math.sin(time*.0005+f.sway)*.00013*dt*(.4+f.z);}if(f.y>1.02){f.y=-.03;f.x=random();}if(f.x<0)f.x=1;if(f.x>1)f.x=0;const px=f.x*W,py=f.y*H,r=f.r*(.55+f.z);ctx.fillStyle=`rgba(245,252,248,${.17+f.z*.48})`;ctx.beginPath();ctx.arc(px,py,r,0,Math.PI*2);ctx.fill();}}
+  function nearestGift(){let nearest=null,dist=Infinity;for(const g of gifts){if(g.collected)continue;const d=Math.hypot(g.x-camera.x,g.z-camera.z);if(d<dist){dist=d;nearest=g;}}return dist<2.5?nearest:null;}
+  // Simple axis-aligned cabin collision keeps the player on the trail.
+  const obstacles=[
+    {x:-8.6,z:29,halfW:1.55,depth:3.0},
+    {x:8.5,z:61,halfW:1.55,depth:3.0},
+    {x:0,z:94,halfW:2.8,depth:4.6}
+  ];
+  function blocked(x,z){return obstacles.some(o=>Math.abs(x-o.x)<o.halfW+.48&&z>o.z-.55&&z<o.z+o.depth+.5);}
+  function update(dt){const speed=(keys.shift?7:4.1)*dt/1000;let forward=0,strafe=0;if(keys.w||keys.arrowup)forward++;if(keys.s||keys.arrowdown)forward--;if(keys.a||keys.arrowleft)strafe--;if(keys.d||keys.arrowright)strafe++;
+    if(forward||strafe){const len=Math.hypot(forward,strafe)||1;forward/=len;strafe/=len;const sy=Math.sin(camera.yaw),cy=Math.cos(camera.yaw);const moveX=(strafe*cy+forward*sy)*speed,moveZ=(forward*cy-strafe*sy)*speed;const nextX=clamp(camera.x+moveX,-14,14),nextZ=clamp(camera.z+moveZ,0,112);if(!blocked(nextX,camera.z))camera.x=nextX;if(!blocked(camera.x,nextZ))camera.z=nextZ;}
+    ui.coords.textContent=`90° 00′ N · ${Math.max(0,Math.round(camera.z))} M INTO THE FOREST`;
+  }
+  function render(time){const dt=Math.min(40,time-last||16);last=time;if(playing)update(dt);world(time);overlaySnow(dt,time);
+    const gift=nearestGift();
+    if(gift&&playing){ui.hint.textContent='PRESS E TO COLLECT THE GIFT';ui.hint.classList.add('show');}
+    else if(camera.z>86&&playing){ui.hint.textContent='THE WORKSHOP IS AHEAD';ui.hint.classList.add('show');}
+    else if(!playing||performance.now()>toastTimer){ui.hint.classList.remove('show');}
+    requestAnimationFrame(render);
+  }
+  function collect(){const gift=nearestGift();if(!gift)return;gift.collected=true;const found=gifts.filter(g=>g.collected).length;ui.progress.textContent=`${found} / 5 GIFTS`;ui.hint.textContent=found===5?'ALL GIFTS FOUND — THE WORKSHOP IS AHEAD':'GIFT COLLECTED · KEEP WALKING';ui.hint.classList.add('show');toastTimer=performance.now()+(found===5?4200:1500);if(soundOn)chime(found);if(found===5){ui.objective.classList.add('complete');}}
+  function chime(n){try{if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();const osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.value=[659,784,988,1175,1318][(n-1)%5];gain.gain.setValueAtTime(.0001,audio.currentTime);gain.gain.exponentialRampToValueAtTime(.11,audio.currentTime+.025);gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.62);osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(audio.currentTime+.65);}catch(e){}}
+  function start(){playing=true;ui.intro.classList.add('hidden');ui.start.textContent='START WALKING →';ui.pause.textContent='Ⅱ PAUSE';canvas.focus?.();last=performance.now();}
+  function pause(){if(!playing)return;playing=false;ui.intro.classList.remove('hidden');ui.start.textContent='RESUME WALKING →';}
+  ui.start.addEventListener('click',start);ui.pause.addEventListener('click',pause);ui.touchInteract.addEventListener('click',collect);
+  window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys[k]=true;if(k==='e'&&playing)collect();if(k==='escape'&&playing)pause();});
+  window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});window.addEventListener('blur',()=>{Object.keys(keys).forEach(k=>keys[k]=false);});
+  // Pointer drag changes the camera yaw and pitch. Touch uses the same gesture.
+  let dragging=false,lastX=0,lastY=0;canvas.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture?.(e.pointerId);});canvas.addEventListener('pointermove',e=>{if(!dragging||!playing)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;camera.yaw+=dx*.004;camera.pitch=clamp(camera.pitch+dy*.002,-.45,.4);});const stopDrag=()=>dragging=false;canvas.addEventListener('pointerup',stopDrag);canvas.addEventListener('pointercancel',stopDrag);canvas.addEventListener('lostpointercapture',stopDrag);
+  // Touch-pad buttons behave like held keyboard keys.
+  document.querySelectorAll('.touch-pad button').forEach(button=>{const key=button.dataset.key;button.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;button.setPointerCapture?.(e.pointerId);});for(const ev of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(ev,()=>keys[key]=false);});
+  ui.sound.addEventListener('click',()=>{soundOn=!soundOn;ui.sound.textContent=soundOn?'♪ SOUND ON':'♪ SOUND OFF';ui.sound.setAttribute('aria-pressed',String(soundOn));if(soundOn)chime(1);});
+  ui.reset.addEventListener('click',()=>{camera.x=0;camera.yaw=0;camera.pitch=-.035;camera.z=0;gifts.forEach(g=>g.collected=false);ui.progress.textContent='0 / 5 GIFTS';ui.objective.classList.remove('complete');ui.hint.classList.remove('show');playing=true;ui.intro.classList.add('hidden');ui.start.textContent='START WALKING →';ui.pause.textContent='Ⅱ PAUSE';last=performance.now();});
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>

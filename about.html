@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#071421">
+  <meta name="author" content="Scott Sievers">
+  <title>About the Project — Northbound</title>
+  <link rel="stylesheet" href="css/about.css"><script src="js/about.js" defer></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">✦</span><span>NORTHBOUND<span class="brand-dot">.</span></span></a><button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-controls="primary-navigation" aria-expanded="false">☰</button><nav class="main-nav" id="primary-navigation" aria-label="Main navigation"><a href="index.html">Home</a><a class="active" href="about.html">About</a><a href="media.html">Media &amp; Demo</a></nav><div class="header-tag">PROJECT NOTES / 02</div></header>
+    <main>
+      <section class="page-hero"><div class="page-hero-copy"><p class="eyebrow">THE MAKING OF NORTHBOUND</p><h1>A winter walk<br><em>through web code.</em></h1><p>This project explores how a simple web page can become a small interactive experience using the tools built into the browser.</p></div><canvas id="aboutCanvas" width="560" height="360" aria-label="Animated orbiting Christmas lights around a tree"></canvas><div class="page-hero-index">02 <span> / 03</span></div></section>
+      <section class="content-section"><div class="section-label">THE CREATOR</div><div class="content-grid"><h2>Made by<br><em>Scott Sievers.</em></h2><div class="content-body"><p class="lead">Northbound is a course project created for CSW 38: Web Animation.</p><p><strong>Creator:</strong> Scott Sievers</p><p>The idea is to make the technology itself part of the story. Instead of presenting a static Christmas page, this project lets visitors walk through a winter scene and see how animation, rendering, and interaction fit together.</p><p>The project is intentionally written in plain HTML, CSS, and JavaScript so the structure stays readable and easy to experiment with.</p></div></div></section>
+      <section class="method-section"><div class="section-label">THE BUILD / THREE IDEAS</div><div class="method-list"><article><span>01</span><div><h3>HTML gives the world a structure</h3><p>Pages, headings, navigation, a canvas surface, and the video element provide the content and places where the experience appears.</p></div><small>STRUCTURE</small></article><article><span>02</span><div><h3>CSS gives it a visual identity</h3><p>Color, layout, typography, responsive sizing, and subtle transitions make the site feel like one consistent winter experience.</p></div><small>PRESENTATION</small></article><article><span>03</span><div><h3>JavaScript makes it respond</h3><p>A frame loop updates the scene, a camera transforms 3D points into screen coordinates, input changes the player's position and view, and the Web Audio API creates short collection chimes.</p></div><small>BEHAVIOR</small></article></div></section>
+      <section class="single-file-section"><div class="single-file-mark">&lt;/&gt;</div><div><div class="section-label">ONE FILE. A WHOLE WORLD.</div><h2>Small file.<br><em>Big imagination.</em></h2><p>The playable demo is kept in <code>north-pole-game.html</code>. Its styles, geometry, camera, animation loop, and controls are all inside that single file. It uses the Canvas 2D API to draw projected 3D geometry—no framework or game engine is required.</p><a class="inline-link" href="north-pole-game.html" target="_blank" rel="noopener">Inspect the standalone game <span>↗</span></a></div></section>
+    </main>
+    <footer class="site-footer"><div><a class="brand" href="index.html"><span class="brand-mark">✦</span><span>NORTHBOUND<span class="brand-dot">.</span></span></a><p>Created December 1, 2026 · © 2026 Scott Sievers. All rights reserved.</p></div><span>CSW 38 / WEB ANIMATION</span></footer>
+  </div>
+</body>
+</html>

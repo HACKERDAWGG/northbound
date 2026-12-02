@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#071421">
+  <meta name="author" content="Scott Sievers">
+  <title>Media &amp; Playable Demo — Northbound</title>
+  <link rel="stylesheet" href="css/media.css"><script src="js/media.js" defer></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">✦</span><span>NORTHBOUND<span class="brand-dot">.</span></span></a><button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-controls="primary-navigation" aria-expanded="false">☰</button><nav class="main-nav" id="primary-navigation" aria-label="Main navigation"><a href="index.html">Home</a><a href="about.html">About</a><a class="active" href="media.html">Media &amp; Demo</a></nav><div class="header-tag"><span class="status-dot"></span> DEMO READY</div></header>
+    <main>
+      <section class="media-heading"><div><p class="eyebrow">03 / PLAYABLE EXPERIMENT</p><h1>Walk into<br><em>winter.</em></h1></div><p class="heading-note">A tiny 3D-style walking simulator rendered with the HTML5 Canvas API. Explore the forest, collect the gifts, and find the workshop.</p></section>
+      <section class="game-section"><div class="game-topline"><div><span class="live-dot"></span> NORTH POLE SIMULATOR <span class="build-tag">BUILD 001</span></div><span>STANDALONE HTML / NO ENGINE</span></div><div class="game-frame"><iframe id="gameFrame" src="north-pole-game.html" title="Playable North Pole walking simulator" allow="autoplay" loading="eager"></iframe></div><div class="game-caption"><div><strong>HOW TO PLAY</strong><p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrow keys to walk · drag to look · <kbd>E</kbd> near a gift to collect</p></div><div class="game-caption-right">TOUCH CONTROLS AVAILABLE IN-GAME</div></div><p class="game-standalone"><a href="north-pole-game.html" target="_blank" rel="noopener">Open the standalone one-file game ↗</a></p></section>
+      <section class="ambient-section" aria-label="Animated North Pole atmosphere">
+        <div class="ambient-copy"><div class="section-label">A LIVING WINTER SCENE</div><h2>Canvas makes<br><em>the atmosphere move.</em></h2><p>This small animation is drawn directly in the browser with JavaScript: a moon, distant ridgelines, aurora light, and drifting snow. It is a separate Canvas experiment from the playable game.</p></div>
+        <canvas id="mediaCanvas" width="900" height="420" aria-label="Animated moonlit mountains with drifting snow"></canvas>
+      </section>
+      <section class="explain-section"><div class="section-label">UNDER THE SNOW / HOW IT RENDERS</div><div class="explain-grid"><div><h2>3D math.<br><em>2D canvas.</em></h2><p>The game stores objects as points in 3D space. Every frame, the camera converts those points into 2D screen positions using perspective projection. Far-away objects appear smaller; nearby objects appear larger. The scene is drawn from back to front, then snow and interface elements are layered on top. A small Web Audio API oscillator creates original chimes when a gift is collected and sound is enabled.</p></div><div class="code-card"><div class="code-card-head"><span>THE CORE IDEA</span><span>JAVASCRIPT / PERSPECTIVE</span></div><pre><code>// Move a world point into camera space
+const depth = forwardDistance(point);
+const screenX = centerX + (side / depth) * focalLength;
+const screenY = centerY - (height / depth) * focalLength;
+
+// Repeat every frame
+requestAnimationFrame(render);</code></pre><div class="code-card-foot"><span class="code-dot"></span> NO EXTERNAL GAME ENGINE</div></div></div></section>
+      <section class="video-section"><div class="section-label">A MOMENT OF NORTH POLE ATMOSPHERE</div><div class="video-grid"><div><h2>Take a breath.<br><em>Watch the snow.</em></h2><p>A short looping winter scene complements the live simulation. The video is a local asset included with the project, so it remains available when deployed with the rest of the files.</p></div><div class="video-wrap"><video controls playsinline preload="metadata" poster="assets/winter-poster.jpg"><source src="assets/winter-loop.mp4" type="video/mp4">Your browser does not support the video element.</video><div class="video-label">NORTHBOUND / WINTER LOOP · 00:06</div></div></div></section>
+    </main>
+    <footer class="site-footer"><a class="brand" href="index.html"><span class="brand-mark">✦</span><span>NORTHBOUND<span class="brand-dot">.</span></span></a><span>CREATED DECEMBER 1, 2026 · © 2026 SCOTT SIEVERS</span><span>CSW 38 / WEB ANIMATION</span></footer>
+  </div>
+</body>
+</html>
